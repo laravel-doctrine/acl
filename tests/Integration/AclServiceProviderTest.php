@@ -50,6 +50,16 @@ class AclServiceProviderTest extends TestCase
         $this->assertFalse($gate->has('any.permission'));
     }
 
+    public function testGateResolvesWhenPermissionsTableDoesNotExist(): void
+    {
+        $this->app->make('config')->set('acl.permissions.driver', 'doctrine');
+        $this->artisan('doctrine:schema:drop', ['--force' => true])->run();
+
+        $gate = $this->app->make(Gate::class);
+
+        $this->assertSame([], $gate->abilities());
+    }
+
     public function testRegisterPathsSkipsWhenNotUsingDefaultPermissionEntity(): void
     {
         // Arrange: Mock PermissionManager
